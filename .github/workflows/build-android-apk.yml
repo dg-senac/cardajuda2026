@@ -25,6 +25,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          # O padrão da action inclui o pacote obsoleto "tools", indisponível no SDK atual.
+          packages: 'platform-tools'
       - name: Compilar APK
         run: node scripts/android-build.mjs
       - uses: actions/upload-artifact@v4
