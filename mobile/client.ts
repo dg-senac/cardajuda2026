@@ -10,13 +10,15 @@ export function createConnectedClient(supabaseUrl: string): Client {
   return {
     mode: "connected",
     async call<T>(op: string, payload: RequestPayload = {}): Promise<T> {
+      const requestToken = token;
+      if (op === "logout") token = ""; // Saída local também quando a rede falha.
       let response: Response;
       try {
         response = await fetch(`${supabaseUrl}/functions/v1/mobile-api`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
           },
           body: JSON.stringify({ op, ...payload }),
           signal: AbortSignal.timeout(30000),
@@ -29,7 +31,7 @@ export function createConnectedClient(supabaseUrl: string): Client {
       const body = await response
         .json()
         .catch(() => ({ error: "Serviço indisponível. Tente novamente." }));
-      if (response.status === 401) {
+      if (response.status === 401 && requestToken && op !== "logout") {
         token = "";
         window.dispatchEvent(new Event("session-expired"));
       }

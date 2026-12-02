@@ -13,6 +13,8 @@ do $$ begin
   if exists (
     select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace cross join pg_roles r
     where n.nspname='public' and p.prosecdef and r.rolname in ('anon','authenticated')
+      -- Event triggers não são RPCs invocáveis pelo cliente.
+      and p.prorettype <> 'event_trigger'::regtype
       and has_function_privilege(r.oid,p.oid,'EXECUTE')
       and not exists (select 1 from pg_depend d where d.objid=p.oid and d.classid='pg_proc'::regclass and d.deptype='e')
   ) then raise exception 'RPC SECURITY DEFINER pública detectada. Revise/restrinja EXECUTE antes de continuar.'; end if;

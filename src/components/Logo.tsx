@@ -1,7 +1,7 @@
 export default function Logo({ size = 28 }: { size?: number }) {
   return (
     <span
-      className="inline-flex items-center gap-1 font-extrabold tracking-tight"
+      className="ca-shared-logo inline-flex items-center gap-1 font-extrabold tracking-tight"
       style={{ fontSize: size, color: "var(--color-primaria)" }}
     >
       <svg

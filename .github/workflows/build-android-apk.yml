@@ -3,6 +3,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Modo do APK (conectado requer mobile-api instalada e configurada)'
+        type: choice
+        options: [demo, conectado]
+        default: demo
 permissions:
   contents: read
 jobs:
@@ -15,11 +21,18 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node --test scripts/android-apk.test.mjs scripts/mobile-render.test.mjs
+      - run: node --test scripts/android-apk.test.mjs scripts/mobile-render.test.mjs scripts/mobile-client.test.mjs
       - run: npm run typecheck
       - run: npm run lint
-      - name: Gerar interface do protótipo
+      - name: Verificar API para o APK conectado
+        if: inputs.modo == 'conectado'
+        run: |
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request OPTIONS 'https://wogpnfjpcngwjfocmpvy.supabase.co/functions/v1/mobile-api')
+          test "$status" = 200 || { echo "API mobile-api indisponível (HTTP $status). Configure e publique a função antes de gerar o APK conectado."; exit 1; }
+      - name: Gerar interface do APK
         run: npm run mobile:build
+        env:
+          MOBILE_SUPABASE_URL: ${{ inputs.modo == 'conectado' && 'https://wogpnfjpcngwjfocmpvy.supabase.co' || '' }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,5 +51,5 @@ jobs:
       - name: Resumo
         run: |
           test -s android/app/build/outputs/apk/debug/app-debug.apk
-          echo '### APK de demonstração' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Baixe o artifact Carda-Ajuda-Android-debug, extraia app-debug.apk e instale no Android. Dados fictícios em memória; não use para cuidados reais.' >> "$GITHUB_STEP_SUMMARY"
+          echo '### APK de teste' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Baixe Carda-Ajuda-Android-debug e extraia app-debug.apk. Confira o modo selecionado; não use para cuidados reais.' >> "$GITHUB_STEP_SUMMARY"

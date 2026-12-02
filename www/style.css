@@ -1512,3 +1512,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* O APK não carrega as utilities Tailwind do site web. */
+.proto .ca-shared-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
