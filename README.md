@@ -1,24 +1,12 @@
-# cardajuda2026
+# Carda Ajuda
 
-App de telemedicina com foco em cuidado cardíaco: pacientes acompanham medições, consultas e
-alertas; médicos fazem triagem, atendem e acompanham o histórico. Next.js 16 (App Router,
-Server Actions) + PostgreSQL via Drizzle ORM + Tailwind, empacotável como APK com Capacitor.
+Protótipo Android de apresentação para acompanhamento cardíaco, com experiências de paciente e médico, consultas, medições e triagens. Os dados são fictícios e ficam apenas em memória; alterações são perdidas ao fechar ou recarregar. **Não é um produto clínico e não deve receber dados reais.**
 
-## Android sem servidor Next.js próprio
+## Baixar o APK
 
-O APK abre uma interface local React e acessa uma **Supabase Edge Function**. Exige
-internet, mas não pede URL/configuração a quem instala. Contas bcrypt e dados existentes
-são preservados; não há migração para Supabase Auth. RLS bloqueia acesso direto às tabelas.
+No GitHub, abra **Actions → Gerar APK Android**, selecione uma execução bem-sucedida da branch desejada e baixe o artifact **Carda-Ajuda-Android-debug**. Extraia e instale `app-debug.apk`. O workflow roda a cada push e também pode ser iniciado manualmente após existir na branch padrão. Mais detalhes em [ANDROID.md](ANDROID.md).
 
-Siga [`ANDROID.md`](ANDROID.md): conferir banco existente, revisar a migração de
-segurança, aprovar médicos, publicar a função e gerar o APK. O build usa somente a
-variável pública `MOBILE_SUPABASE_URL`; não usa chave anon ou segredo PostgreSQL.
-O web Next.js continua separado e só precisa de hospedagem se você também quiser
-oferecer acesso pelo navegador.
-
-> Banco real existente: **não execute reset, seed ou db:push**. Comece por
-> `npm run db:check` e `supabase/preflight.sql` (somente leitura). Sem acesso ao projeto,
-> não é possível afirmar que seu schema/RLS está correto.
+O APK de demonstração não precisa de banco nem de internet. O restante deste documento descreve o backend e o aplicativo web existentes, separados do protótipo Android; sua configuração não é necessária para a apresentação.
 
 ## Banco de dados
 

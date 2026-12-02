@@ -1,3 +1,5 @@
+> Documento histórico da entrega de 15/10/2026. Para o estado atual do protótipo e o download do APK, consulte [ANDROID.md](../ANDROID.md). As informações abaixo sobre builds e configuração refletem aquela entrega, não o workflow atual.
+
 # Entrega técnica — 15/10/2026
 
 ## Estado verificável

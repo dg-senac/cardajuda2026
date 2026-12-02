@@ -21,15 +21,13 @@ export function validateSupabaseUrl(raw) {
 }
 export async function main() {
   config({ path: ".env.local", quiet: true });
-  let url;
-  try {
-    url = validateSupabaseUrl(process.env.MOBILE_SUPABASE_URL);
-  } catch {
-    throw new Error(
-      "Configure MOBILE_SUPABASE_URL em .env.local ou nas Variables do GitHub. O build não gera APK sem configuração.",
-    );
-  }
-  // Only this public constant is injected. Never spread process.env into a browser build.
+  // Sem MOBILE_SUPABASE_URL o APK sai em modo protótipo (dados fictícios em
+  // memória, sem rede) — é o padrão para apresentação e para o GitHub Actions.
+  // Com a variável configurada, o APK usa a Edge Function `mobile-api`.
+  const rawUrl = process.env.MOBILE_SUPABASE_URL;
+  const demo = !rawUrl;
+  const url = demo ? "" : validateSupabaseUrl(rawUrl);
+  // Only these public constants are injected. Never spread process.env into a browser build.
   await build({
     entryPoints: ["mobile/app.tsx"],
     outfile: "www/app.js",
@@ -38,6 +36,7 @@ export async function main() {
     platform: "browser",
     define: {
       __SUPABASE_URL__: JSON.stringify(url),
+      __DEMO_MODE__: JSON.stringify(demo),
       "process.env.NODE_ENV": '"production"',
     },
     metafile: true,
